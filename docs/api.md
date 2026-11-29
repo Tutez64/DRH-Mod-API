@@ -370,7 +370,7 @@ A key action, declared with [`Keys.action`](#keys).
 
 ## Drawing
 
-Add OpenFL display objects to `context.overlay`; place them with `viewWidth` and `viewHeight`, which change with the window. `createPortrait`, `createAscensionStar` and `createIcon` return OpenFL `Sprite`s for the overlay: their art appears once loaded. They need no cleanup: drop them like any sprite.
+Add OpenFL display objects to `context.overlay`; place them with `viewWidth` and `viewHeight`. The game scales the overlay with its view, so these stay the same whatever the window's size (1920 by 1080 in DRH 19); a window of another shape shows bands outside them. `createPortrait`, `createAscensionStar` and `createIcon` return OpenFL `Sprite`s for the overlay: their art appears once loaded. They need no cleanup: drop them like any sprite.
 
 ## Beyond the `api`
 
