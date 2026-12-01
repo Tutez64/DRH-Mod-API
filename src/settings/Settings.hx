@@ -99,11 +99,12 @@ class Settings {
 
 	/**
 	 * A row that is a button, with `caption` written on it, such as one that opens the mod's own window.
-	 * It holds no value.
+	 * It holds no value. `caption` is a word or two: the button is as wide as the game's own. The game
+	 * shows `description`, since 1.7, on DRH 20 and later.
 	 * @since 1.4
 	 */
-	public function button(id:String, label:String, caption:String):Button {
-		var entry = owner.add(Entry.BUTTON, id, label, "");
+	public function button(id:String, label:String, caption:String, description:String = ""):Button {
+		var entry = owner.add(Entry.BUTTON, id, label, description == null ? "" : description);
 		entry.caption = caption == null ? "" : caption;
 		Options.declared(entry);
 		return new Button(entry);

@@ -294,7 +294,7 @@ The file is the `api`'s: it writes it whole at the first change, and nothing els
 | `flag(id:String, label:String, description:String, defaultValue:Bool = false)` | [`Flag`](#flag) | 1.3 | An on/off option. |
 | `choice(id:String, label:String, description:String, choices:Array<Dynamic>, defaultValue:String)` | [`Choice`](#choice) | 1.3 | One value among `choices`, each `{value, label}`, both text: `[{value: "en", label: "English"}, {value: "es", label: "Spanish"}]`. The menu shows the labels, in capitals, and they differ. |
 | `slider(id:String, label:String, description:String, minimum:Float, maximum:Float, step:Float, defaultValue:Float, decimals:Int = 0)` | [`Slider`](#slider) | 1.3 | A number in a range, shown with `decimals` digits after the point. |
-| `button(id:String, label:String, caption:String)` | [`Button`](#button) | 1.4 | A row that is a button, with `caption` written on it, such as one that opens the mod's own window. It holds no value. |
+| `button(id:String, label:String, caption:String, description:String = "")` | [`Button`](#button) | 1.4 | A row that is a button, with `caption` written on it, such as one that opens the mod's own window. It holds no value. `caption` is a word or two: the button is as wide as the game's own. The game shows `description`, since 1.7, on DRH 20 and later. |
 
 ### Flag
 

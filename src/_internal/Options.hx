@@ -145,14 +145,18 @@ class Options {
 		if (model == null || entry.definition != null || !entry.owner.core.alive)
 			return;
 		if (entry.kind == Entry.BUTTON) {
-			if (host != null)
-				entry.definition = hostCall("button", [
-					entry.gameId(),
-					entry.owner.name,
-					entry.label.toUpperCase(),
-					entry.caption.toUpperCase(),
-					function() pressed(entry)
-				]);
+			if (host == null)
+				return;
+			var press = function() pressed(entry);
+			// A game before DRH 20 has no description for a button
+			entry.definition = Reflect.field(host, "action") != null ? hostCall("action", [
+				entry.gameId(),
+				entry.owner.name,
+				entry.label.toUpperCase(),
+				entry.description,
+				entry.caption.toUpperCase(),
+				press
+			]) : hostCall("button", [entry.gameId(), entry.owner.name, entry.label.toUpperCase(), entry.caption.toUpperCase(), press]);
 			return;
 		}
 		var isKey = entry.kind == Entry.KEY;
