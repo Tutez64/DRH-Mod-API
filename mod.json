@@ -2,9 +2,9 @@
   "id": "api",
   "name": "API",
   "description": "The official API every mod builds on: a stable layer over the game, so mods keep working across its updates.",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "author": "Tutez",
-  "drh": "16-20",
+  "drh": "16-21",
   "entry": "Main",
   "uses": ["extends"]
 }
