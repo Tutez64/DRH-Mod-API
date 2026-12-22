@@ -8,7 +8,7 @@ A mod written only against this page is a stable-only mod, labelled `API` in the
 
 <!-- api:reference, written by tools/ApiDoc.hx from the comments of src/: change those -->
 
-- [`mods.api`](#modsapi): [Mod](#mod), [Context](#context), [State](#state), [Subscription](#subscription), [Dictionaries](#dictionaries)
+- [`mods.api`](#modsapi): [Mod](#mod), [Context](#context), [MenuButton](#menubutton), [State](#state), [Subscription](#subscription), [Dictionaries](#dictionaries)
 - [`mods.api.dungeon`](#modsapidungeon): [Floor](#floor), [Tile](#tile), [Monster](#monster), [Hero](#hero), [Player](#player)
 - [`mods.api.account`](#modsapiaccount): [Account](#account), [Inventory](#inventory), [OwnedHero](#ownedhero), [Weapon](#weapon), [Pet](#pet), [Stack](#stack)
 - [`mods.api.settings`](#modsapisettings): [Settings](#settings), [Flag](#flag), [Choice](#choice), [Slider](#slider), [Button](#button), [Keys](#keys), [KeyAction](#keyaction)
@@ -53,6 +53,7 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `core` | `ModContext` | 1.0 | The core this context wraps: [beyond the `api`](#beyond-the-api). |
 | `log(message:String)` | `Void` | 1.0 | Writes `mod <id>: <message>` to the game's log, and to the output of `--run-mod`. |
 | `isActive(id:String)` | `Bool` | 1.5 | Whether the mod of that id runs: enabled, started, and not failed since. Ask from `ready` on: in `init`, a mod that starts after this one is not there yet. |
+| `menuButton(icon:Null<Sprite->Void>, places:Array<String>)` | [`MenuButton`](#menubutton) | 1.8 | Adds the mod's round button under the game's settings one, for a window of the mod's. One for a mod: it goes by the mod's name, and a second is refused. `icon` draws its picture ([`MenuButton.icon`](#menubutton)), null until the mod has its art. `places` is where it makes sense, [`MenuButton.TOWN`](#menubutton), [`MenuButton.DUNGEONS`](#menubutton) or both: the player picks among them, or hides it. Add it in `init`. |
 | `onTablesLoaded(handler:Void->Void)` | [`Subscription`](#subscription) | 1.0 | The game's tables are in, the account is not read against them yet. Before `ready`, so subscribe in `init`. |
 | `onTownEnter(handler:Void->Void)` | [`Subscription`](#subscription) | 1.0 | Town entered, including a return from a dungeon. |
 | `onTownExit(handler:Void->Void)` | [`Subscription`](#subscription) | 1.0 | Town left. |
@@ -64,6 +65,22 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `onMonsterHurt(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | The hit points of a monster told as spawned changed, down or up. |
 | `onMonsterDespawned(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | A monster told as spawned died or left, or its floor ends: once for each, before its floor's `onFloorExit`. |
 | `onKeyDown(handler:UInt->Bool)` | [`Subscription`](#subscription) | 1.0 | A key goes down, with its OpenFL key code: once per press, not for a held key's repeats, not while a text field such as the chat has focus. Return true to keep the key: the game never sees that press, neither its own shortcuts (Enter opening the chat) nor OpenFL's (Tab moving the focus), nor its repeats and release. For the keys of a mod's own window while it is open, such as Enter and Escape: a shortcut is a key action of [`Keys`](#keys). |
+
+### MenuButton
+
+`mods.api.MenuButton`, since 1.8
+
+A mod's round button under the game's settings one, added with [`Context.menuButton`](#context).
+
+With two mods' or more, a button opens and closes their list: the player's click keeps it open, and the mouse over it opens it. Alone, it shows by itself. They are in load order. The player chooses in the settings, in the `api`'s own section, where each one shows.
+
+| Member | Type | Since | What |
+| --- | --- | --- | --- |
+| `MenuButton.TOWN` | `"town"` | 1.8 | On the town's main screen. |
+| `MenuButton.DUNGEONS` | `"dungeons"` | 1.8 | During a run. |
+| `icon` | `Null<Sprite->Void>` | 1.8 | Draws the icon into the sprite it is given, centred on its origin, in about 40 by 40. Called for each picture of it, the small one on the list's button included, and again whenever they are made anew. While null, the button does not show: set it once the mod has its art. |
+| `visible` | `Bool` | 1.8 | Whether the mod shows it, true at first. Hidden, it leaves no gap. |
+| `onPress(handler:Void->Void)` | [`Subscription`](#subscription) | 1.8 | The button is pressed: with the mouse, or in town with the arrows or a controller too. |
 
 ### State
 

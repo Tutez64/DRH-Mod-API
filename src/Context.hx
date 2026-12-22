@@ -2,6 +2,7 @@ package mods.api;
 
 import modding.ModContext;
 import mods.api._internal.Hub;
+import mods.api._internal.MenuButtons;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
 import mods.api.dungeon.Monster;
@@ -120,6 +121,18 @@ class Context {
 	 */
 	public function isActive(id:String):Bool {
 		return Hub.active(id);
+	}
+
+	/**
+	 * Adds the mod's round button under the game's settings one, for a window of the mod's. One for a
+	 * mod: it goes by the mod's name, and a second is refused. `icon` draws its picture
+	 * (`MenuButton.icon`), null until the mod has its art. `places` is where it makes sense,
+	 * `MenuButton.TOWN`, `MenuButton.DUNGEONS` or both: the player picks among them, or hides it. Add it
+	 * in `init`.
+	 * @since 1.8
+	 */
+	public function menuButton(icon:Null<Sprite->Void>, places:Array<String>):MenuButton {
+		return MenuButtons.add(core, icon, places);
 	}
 
 	/**

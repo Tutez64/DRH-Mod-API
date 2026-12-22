@@ -63,6 +63,9 @@ class Hub {
 	/** Every mod's core context under its id, the `api`'s own included, from the moment it starts. */
 	static var started:Map<String, ModContext> = new Map();
 
+	/** The same contexts in the order they started, which is the load order. */
+	static var order:Array<ModContext> = [];
+
 	static var listeners:Map<String, Array<Subscription>> = new Map();
 
 	static var keysHooked:Bool = false;
@@ -102,6 +105,7 @@ class Hub {
 	/** A mod starts: it can be asked about from now on. */
 	static function know(ctx:ModContext):Void {
 		started.set(@:privateAccess ctx.id, ctx);
+		order.push(ctx);
 	}
 
 	/** Whether the mod of that id started and has not failed since. */
@@ -142,6 +146,7 @@ class Hub {
 
 	static function stateEnter(machine:StateMachine, state:State):Void {
 		Options.hideFailed();
+		MenuButtons.stateEnter(state);
 		if (Std.isOfType(state, TownState))
 			townEnter();
 		else if (Std.isOfType(state, MapTownSubState))
@@ -156,6 +161,7 @@ class Hub {
 	}
 
 	static function stateExit(machine:StateMachine, state:State):Void {
+		MenuButtons.stateExit(state);
 		if (Std.isOfType(state, TownState)) {
 			inTown = false;
 			// Up to DRH 21, the map's own exit is not told when the town is left from it.

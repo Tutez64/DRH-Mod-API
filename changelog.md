@@ -1,6 +1,14 @@
 Working changelog for the next release. Update it as work lands.
 At tag time, copy these sections into the GitHub release notes.
 
+## Added
+
+- `Context.menuButton`: the mod's round button under the game's settings one, in town, in dungeons or both, with its icon.
+  - Several mods' share one button, which opens their list on a click or under the mouse, and remembers how the player left it.
+  - The player chooses where each shows, or hides it, in the settings of the `api`: a mod needs no option for that.
+
 ## Fixed
 
 - `OwnedHero.equipPet` refreshes the town's screens again after a dungeon entered from the world map.
+
+Mods using what is added declare `"api": "1.8"`. See [docs/api.md](docs/api.md) for the details.
