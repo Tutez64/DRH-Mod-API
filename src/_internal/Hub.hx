@@ -158,6 +158,8 @@ class Hub {
 	static function stateExit(machine:StateMachine, state:State):Void {
 		if (Std.isOfType(state, TownState)) {
 			inTown = false;
+			// Up to DRH 21, the map's own exit is not told when the town is left from it.
+			onMap = false;
 			emit(TOWN_EXIT, null);
 		} else if (Std.isOfType(state, MapTownSubState))
 			onMap = false;
