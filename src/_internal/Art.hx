@@ -11,6 +11,7 @@ import flash.events.Event;
 import flash.geom.Point;
 import gameMasterDictionary.GMRarity;
 import gameMasterDictionary.GMWeaponItem;
+import mods.api.Dictionaries;
 // By their own names: a type test through the flash alias answers false in a compiled mod.
 import openfl.display.DisplayObjectContainer;
 import openfl.text.TextField;
@@ -50,9 +51,9 @@ class Art {
 		if (facade == null || facade.gameMaster == null)
 			return root;
 		var loader = new AssetLoadingComponent(facade);
-		var item:GMWeaponItem = cast facade.gameMaster.weaponItemById.itemFor(id);
+		var item:GMWeaponItem = Dictionaries.get(facade.gameMaster.weaponItemById, id);
 		var aesthetic = item == null ? null : item.getWeaponAesthetic(requiredLevel, legendaryModifier > 0);
-		var rarity:GMRarity = cast facade.gameMaster.rarityById.itemFor(rarityId);
+		var rarity:GMRarity = Dictionaries.get(facade.gameMaster.rarityById, rarityId);
 		var art = new Sprite();
 		var back = new Sprite();
 		var front = new Sprite();

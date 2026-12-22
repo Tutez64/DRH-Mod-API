@@ -1,13 +1,19 @@
 package mods.api;
 
+import collections.Map as GameMap;
+import gameMasterDictionary.GMMap;
+
 /**
- * Reads and writes a dictionary of the game (`ASDictionary` in its classes), met
- * [beyond the `api`](#beyond-the-api).
+ * Reads and writes a dictionary of the game, met [beyond the `api`](#beyond-the-api): an `ASDictionary`
+ * in its classes or, since 1.8, a `Map` (`dbAccountInfo.friendInfos`) or a `GMMap` (`gameMaster.heroById`).
  *
- * The game keeps the entries whose key is a text, a number or a boolean apart from the others. A mod's
- * own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them:
+ * An `ASDictionary` keeps the entries whose key is a text, a number or a boolean apart from the others. A
+ * mod's own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them:
  * what the game wrote the mod does not see, and what a mod writes the game does not find. These reach
  * every entry, whatever its key. Anything that is not a dictionary is refused with a throw.
+ *
+ * Read a `Map` or a `GMMap` with `get` rather than with its own `itemFor`: for a key without an entry,
+ * `itemFor` gives a mod an object that is not null, and what is then called on it fails.
  *
  * @since 1.4
  */
@@ -32,32 +38,52 @@ class Dictionaries {
 
 	/** The value under the key, null when there is none. */
 	public static function get(dictionary:Dynamic, key:Dynamic):Dynamic {
-		return exists(dictionary, key) ? Reflect.callMethod(game, getIn, [dictionary, key]) : null;
+		if (!exists(dictionary, key))
+			return null;
+		return isMap(dictionary) ? dictionary.itemFor(key) : Reflect.callMethod(game, getIn, [dictionary, key]);
 	}
 
 	/** Puts the value under the key. */
 	public static function set(dictionary:Dynamic, key:Dynamic, value:Dynamic):Void {
-		Reflect.callMethod(game, setIn, [checked(dictionary), key, value]);
+		if (!isMap(dictionary))
+			Reflect.callMethod(game, setIn, [checked(dictionary), key, value]);
+		else if (!dictionary.add(key, value)) {
+			// The key has an entry already. A GMMap has no function to replace it.
+			if (Std.isOfType(dictionary, GMMap))
+				set(dictionary.mDict, key, value);
+			else
+				dictionary.replaceFor(key, value);
+		}
 	}
 
 	/** Whether there is an entry under the key. */
 	public static function exists(dictionary:Dynamic, key:Dynamic):Bool {
-		return Reflect.callMethod(game, existsIn, [checked(dictionary), key]);
+		return isMap(dictionary) ? dictionary.hasKey(key) : Reflect.callMethod(game, existsIn, [checked(dictionary), key]);
 	}
 
 	/** Removes the entry; whether there was one. */
 	public static function remove(dictionary:Dynamic, key:Dynamic):Bool {
-		return Reflect.callMethod(game, removeIn, [checked(dictionary), key]);
+		if (!isMap(dictionary))
+			return Reflect.callMethod(game, removeIn, [checked(dictionary), key]);
+		if (!dictionary.hasKey(key))
+			return false;
+		dictionary.removeKey(key);
+		return true;
 	}
 
 	/** Every key. A copy. */
 	public static function keys(dictionary:Dynamic):Array<Dynamic> {
-		return collect(Reflect.callMethod(game, keysIn, [checked(dictionary)]));
+		return isMap(dictionary) ? dictionary.keysToArray() : collect(Reflect.callMethod(game, keysIn, [checked(dictionary)]));
 	}
 
 	/** Every value. A copy. */
 	public static function values(dictionary:Dynamic):Array<Dynamic> {
-		return collect(Reflect.callMethod(game, valuesIn, [checked(dictionary)]));
+		return isMap(dictionary) ? dictionary.toArray() : collect(Reflect.callMethod(game, valuesIn, [checked(dictionary)]));
+	}
+
+	/** Whether it is one of the game's classes around a dictionary, which share the names of their functions. */
+	static function isMap(dictionary:Dynamic):Bool {
+		return Std.isOfType(dictionary, GameMap) || Std.isOfType(dictionary, GMMap);
 	}
 
 	static function checked(dictionary:Dynamic):Dynamic {

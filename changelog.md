@@ -6,6 +6,7 @@ At tag time, copy these sections into the GitHub release notes.
 - `Context.menuButton`: the mod's round button under the game's settings one, in town, in dungeons or both, with its icon.
   - Several mods' share one button, which opens their list on a click or under the mouse, and remembers how the player left it.
   - The player chooses where each shows, or hides it, in the settings of the `api`: a mod needs no option for that.
+- `Dictionaries` also takes the game's `Map` and `GMMap`, such as `friendInfos` and `heroById`: `get` gives null for a missing entry, unlike their own `itemFor`.
 
 ## Fixed
 

@@ -113,9 +113,11 @@ What subscribing a handler returns, such as each `on...` of [`Context`](#context
 
 `mods.api.Dictionaries`, since 1.4
 
-Reads and writes a dictionary of the game (`ASDictionary` in its classes), met [beyond the `api`](#beyond-the-api).
+Reads and writes a dictionary of the game, met [beyond the `api`](#beyond-the-api): an `ASDictionary` in its classes or, since 1.8, a `Map` (`dbAccountInfo.friendInfos`) or a `GMMap` (`gameMaster.heroById`).
 
-The game keeps the entries whose key is a text, a number or a boolean apart from the others. A mod's own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them: what the game wrote the mod does not see, and what a mod writes the game does not find. These reach every entry, whatever its key. Anything that is not a dictionary is refused with a throw.
+An `ASDictionary` keeps the entries whose key is a text, a number or a boolean apart from the others. A mod's own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them: what the game wrote the mod does not see, and what a mod writes the game does not find. These reach every entry, whatever its key. Anything that is not a dictionary is refused with a throw.
+
+Read a `Map` or a `GMMap` with `get` rather than with its own `itemFor`: for a key without an entry, `itemFor` gives a mod an object that is not null, and what is then called on it fails.
 
 | Member | Type | Since | What |
 | --- | --- | --- | --- |

@@ -1,6 +1,7 @@
 package mods.api.dungeon;
 
 import distributedObjects.DistributedDungeonFloor;
+import mods.api.Dictionaries;
 import mods.api._internal.Foe;
 import mods.api._internal.Hub;
 
@@ -88,7 +89,7 @@ class Floor {
 		var library = factory == null ? null : @:privateAccess factory.mTileMap;
 		for (i in 0...count) {
 			var usage = usages[i];
-			var json:Dynamic = library == null ? null : library.itemFor(usage.tileId);
+			var json:Dynamic = library == null ? null : Dictionaries.get(library, usage.tileId);
 			if (json == null && whole)
 				return null;
 			var category:Null<String> = json == null ? null : json.category;

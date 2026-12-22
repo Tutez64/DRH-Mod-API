@@ -4,6 +4,7 @@ import facade.GameMasterLocale;
 import flash.display.Sprite;
 import gameMasterDictionary.GMRarity;
 import gameMasterDictionary.GMWeaponItem;
+import mods.api.Dictionaries;
 import mods.api._internal.Art;
 import mods.api._internal.Hub;
 
@@ -55,12 +56,12 @@ class Weapon {
 		var name = "";
 		var rarity:GMRarity = null;
 		if (gameMaster != null) {
-			var item:GMWeaponItem = cast gameMaster.weaponItemById.itemFor(id);
+			var item:GMWeaponItem = Dictionaries.get(gameMaster.weaponItemById, id);
 			if (item != null) {
 				var aesthetic = item.getWeaponAesthetic(requiredLevel, legendaryModifier > 0);
 				name = aesthetic != null ? GameMasterLocale.getGameMasterSubString("WEAPON_AESTHETIC_NAME", aesthetic.Constant) : item.Name;
 			}
-			rarity = cast gameMaster.rarityById.itemFor(rarityId);
+			rarity = Dictionaries.get(gameMaster.rarityById, rarityId);
 		}
 		var color:UInt = rarity != null && rarity.TextColor != 0 ? rarity.TextColor : 15463921;
 		return new Weapon(slot, id, uid, name == null ? "" : name, power, requiredLevel, rarity == null || rarity.Constant == null ? "" : rarity.Constant,
