@@ -2,13 +2,12 @@ package mods.api._internal;
 
 import haxe.Json;
 import modding.ModContext;
-import sys.FileSystem;
 import sys.io.File;
 
 /**
  * One mod's options and key actions, and the file that keeps them: `settings.json` in its data folder,
  * `options` by id and `keys` by id, each a key, its alternate and its modifiers. The file is written
- * whole, on the first change: nothing else stays in it.
+ * whole, by `DataFile`, on the first change: nothing else stays in it.
  */
 class ModOptions {
 	static inline final FILE = "settings.json";
@@ -75,10 +74,7 @@ class ModOptions {
 		options = {};
 		keys = {};
 		try {
-			var path = core.data + "/" + FILE;
-			if (!FileSystem.exists(path))
-				return;
-			var held:Dynamic = Json.parse(File.getContent(path));
+			var held:Dynamic = DataFile.read(core.data + "/" + FILE, function(message) core.log("settings: " + message));
 			if (isObject(held)) {
 				if (isObject(held.options))
 					options = held.options;
@@ -112,7 +108,7 @@ class ModOptions {
 				Reflect.setField(options, entry.id, entry.value);
 		}
 		try {
-			File.saveContent(core.data + "/" + FILE, Json.stringify({options: options, keys: keys}, null, "\t"));
+			DataFile.write(core.data + "/" + FILE, {options: options, keys: keys});
 		} catch (e:Dynamic) {
 			core.log("settings: could not write " + FILE + ": " + Std.string(e));
 		}

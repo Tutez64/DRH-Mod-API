@@ -1,6 +1,7 @@
 package mods.api;
 
 import modding.ModContext;
+import mods.api._internal.DataFile;
 import mods.api._internal.Hub;
 import mods.api._internal.MenuButtons;
 import mods.api.dungeon.Floor;
@@ -37,8 +38,8 @@ class Context {
 
 	/**
 	 * This mod's folder to write in, absolute and without a trailing slash, created on first read:
-	 * anything it keeps. Kept when the mod is updated or uninstalled. Its `settings.json` is the
-	 * `api`'s, for `Settings` and `Keys`.
+	 * anything it keeps, `save` and `load` being the simplest way. Kept when the mod is updated or
+	 * uninstalled. Its `settings.json` is the `api`'s, for `Settings` and `Keys`.
 	 */
 	public var data(get, never):String;
 
@@ -107,6 +108,41 @@ class Context {
 		if (heldKeys == null)
 			heldKeys = new Keys(core);
 		return heldKeys;
+	}
+
+	/**
+	 * Keeps `value` under that name, for `load` to give back in this run or a later one: a number, a text,
+	 * a boolean, null, an array or an anonymous object of those. It is `<name>.json` in `data`, written so
+	 * that a game stopped meanwhile leaves the old value or the new one, never a part. Written at once: on
+	 * a change, not at each frame. False, and logged, when the file could not be written.
+	 *
+	 * A name is made of letters, digits, `_` and `-`; `settings` is the `api`'s.
+	 * @since 1.8
+	 */
+	public function save(name:String, value:Dynamic):Bool {
+		var path = file(name);
+		try {
+			DataFile.write(path, value);
+			return true;
+		} catch (e:Dynamic) {
+			log("save: could not write " + name + ".json: " + Std.string(e));
+			return false;
+		}
+	}
+
+	/**
+	 * What `save` kept under that name, null for nothing. A file the mod wrote itself as `<name>.json` in
+	 * `data` is read too. The player can change it or remove it: check what it holds.
+	 * @since 1.8
+	 */
+	public function load(name:String):Dynamic {
+		return DataFile.read(file(name), function(message) log("load: " + message));
+	}
+
+	function file(name:String):String {
+		if (name == null || !~/^[A-Za-z0-9_-]+$/.match(name) || name.toLowerCase() == "settings")
+			throw "save and load: not a name for a file: " + name;
+		return data + "/" + name + ".json";
 	}
 
 	/** Writes `mod <id>: <message>` to the game's log, and to the output of `--run-mod`. */
