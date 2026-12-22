@@ -367,7 +367,9 @@ A row of the menu that is a button, declared with [`Settings.button`](#settings)
 
 A mod never reads the key code: the player may have changed it, or given the action a second key.
 
-A key is one action's, the game's own included. Binding a key in the menu takes it from the action that had it. An action whose key is already held when its mod loads, by the game or by a mod loaded before, starts with none, and has it at a later start once it is free: do not declare a key the game uses. The menu compares the key alone: R and Shift+R are the same key.
+A key is one action's, the game's own included. Binding a key in the menu takes it from the action that had it. An action whose key is already held when its mod loads, by the game or by a mod loaded before, starts with none, and has it at a later start once it is free.
+
+Since 1.8, mods' actions with different modifiers share a key: R, Shift+R and Ctrl+Shift+R can be three actions'. A press is for one of them, the one that asks for the most of the modifiers held. A key the game uses stays the game's whatever the modifiers: do not declare one.
 
 | Member | Type | Since | What |
 | --- | --- | --- | --- |

@@ -87,6 +87,15 @@ class Entry {
 		return "mods." + owner.id + (kind == KEY ? ".key." : ".") + id;
 	}
 
+	/** How many modifiers a press of the action needs held. */
+	public function modifiers():Int {
+		return (shift ? 1 : 0) + (ctrl ? 1 : 0) + (alt ? 1 : 0);
+	}
+
+	public function sameModifiers(other:Entry):Bool {
+		return shift == other.shift && ctrl == other.ctrl && alt == other.alt;
+	}
+
 	/** The label of a choice's value, the default's when the value is not one of them. */
 	public function labelOf(value:Dynamic):String {
 		var index = values.indexOf(Std.string(value));

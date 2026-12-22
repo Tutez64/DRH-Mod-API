@@ -1,5 +1,6 @@
 package mods.api._internal;
 
+import haxe.Timer;
 import input.keyBindings.KeyNames;
 import modding.ModContext;
 import mods.api.Dictionaries;
@@ -17,7 +18,8 @@ import settings.model.SettingsModel;
  *
  * Each entry becomes a definition of the game's settings catalog, with the game's own row: key actions
  * at the end of CONTROLS, options in a tab, a mod's together under a header. The game then does the
- * rest: its menu, its reset, and its rule that a key is one action's, the game's own included. A value
+ * rest: its menu, its reset, and its rule that a key is one action's, the game's own included. That rule
+ * knows no modifiers: `holder` and `changed` let the mods' actions share a key when theirs differ. A value
  * is the mod's all along, kept in its data folder; the game reads and writes it through the entry's
  * binding.
  *
@@ -57,6 +59,9 @@ class Options {
 
 	/** The keys held now, by key code. */
 	static var held:Map<Int, Bool> = new Map();
+
+	/** The keys the menu has just taken from entries, until it gives them to the action they were picked for. */
+	static var taken:Array<{entry:Entry, slot:String, key:Int}> = [];
 
 	static function findHost():Dynamic {
 		var type:Dynamic = Type.resolveClass("modding.ModSettings");
@@ -107,6 +112,7 @@ class Options {
 			for (mod in mods)
 				for (entry in mod.entries)
 					show(entry);
+			model.addChangeListener(changed);
 		} catch (e:Dynamic) {
 			model = null;
 			Hub.log("settings: the game's menu does not take the mods' options: " + Std.string(e));
@@ -264,27 +270,66 @@ class Options {
 
 	/** A key another action holds, the game's or a mod's shown before, is not this entry's as well. */
 	static function unbindTaken(entry:Entry):Void {
-		if (entry.key != 0 && holder(entry.key, null) != null) {
-			entry.owner.core.log("key " + KeyNames.displayName(entry.key) + " of " + entry.id + " is taken: left unassigned");
+		if (entry.key != 0 && holder(entry.key, entry) != null) {
+			entry.owner.core.log("key " + modifiersLabel(entry) + KeyNames.displayName(entry.key) + " of " + entry.id + " is taken: left unassigned");
 			entry.yielded = entry.key;
 			entry.key = 0;
 		}
-		if (entry.alternate != 0 && holder(entry.alternate, null) != null)
+		if (entry.alternate != 0 && holder(entry.alternate, entry) != null)
 			entry.alternate = 0;
 	}
 
-	/** The id of a key action other than `except` that holds the key, in the game's settings. */
-	static function holder(key:Int, except:Null<SettingDefinition>):Null<String> {
+	/**
+	 * The id of the key action, in the game's settings, that keeps the key from this entry: one of the
+	 * game's, which looks at no modifier, or a mod's with the same modifiers.
+	 */
+	static function holder(key:Int, entry:Entry):Null<String> {
 		var definitions:Vector<SettingDefinition> = model.catalog.definitions;
 		for (i in 0...definitions.length) {
 			var definition = definitions[i];
-			if (definition == except || !definition.isKeyBinding)
+			if (definition == entry.definition || !definition.isKeyBinding || !holds(definition, key))
 				continue;
-			var value:Dynamic = model.getValue(definition.id);
-			if (value != null && (KeyBindingValue.primary(value) == key || KeyBindingValue.alternate(value) == key))
+			var other = entryOf(definition);
+			if (other == null || other.sameModifiers(entry))
 				return definition.id;
 		}
 		return null;
+	}
+
+	static function holds(definition:SettingDefinition, key:Int):Bool {
+		var value:Dynamic = model.getValue(definition.id);
+		return value != null && (KeyBindingValue.primary(value) == key || KeyBindingValue.alternate(value) == key);
+	}
+
+	/**
+	 * A setting changed. Picking a key in the menu takes it from every action first, whatever their
+	 * modifiers: when it was picked for a mod's action, those with other modifiers have it back.
+	 */
+	static function changed(id:String):Void {
+		if (taken.length == 0)
+			return;
+		var definition = model.catalog.getDefinition(id);
+		if (definition == null || !definition.isKeyBinding)
+			return;
+		var picked = [for (loss in taken) if (holds(definition, loss.key)) loss];
+		if (picked.length == 0)
+			return;
+		taken = [];
+		var taker = entryOf(definition);
+		if (taker == null)
+			return;
+		for (loss in picked) {
+			var entry = loss.entry;
+			if (entry.definition != null && !entry.sameModifiers(taker))
+				model.setValue(entry.definition.id, KeyBindingValue.withSlot(modelValue(entry), loss.slot, loss.key));
+		}
+	}
+
+	/** The menu emptied a slot of the entry: remembered for `changed`, which comes in the same go or not at all. */
+	static function lose(entry:Entry, slot:String, key:Int):Void {
+		if (taken.length == 0)
+			Timer.delay(function() taken = [], 0);
+		taken.push({entry: entry, slot: slot, key: key});
 	}
 
 	/** An entry's value as the game's settings hold it. */
@@ -306,11 +351,11 @@ class Options {
 			if (model != null && entry.definition != null) {
 				var freed = value;
 				var left = 0;
-				if (key != 0 && holder(key, entry.definition) != null) {
+				if (key != 0 && holder(key, entry) != null) {
 					freed = KeyBindingValue.withSlot(freed, KeyBindingValue.PRIMARY, 0);
 					left = key;
 				}
-				if (alternate != 0 && holder(alternate, entry.definition) != null)
+				if (alternate != 0 && holder(alternate, entry) != null)
 					freed = KeyBindingValue.withSlot(freed, KeyBindingValue.ALTERNATE, 0);
 				if (!KeyBindingValue.equals(freed, value)) {
 					model.setValue(entry.definition.id, freed);
@@ -320,6 +365,10 @@ class Options {
 					}
 					return;
 				}
+				if (key == 0 && entry.key != 0)
+					lose(entry, KeyBindingValue.PRIMARY, entry.key);
+				if (alternate == 0 && entry.alternate != 0)
+					lose(entry, KeyBindingValue.ALTERNATE, entry.alternate);
 			}
 			if (key == entry.key && alternate == entry.alternate)
 				return;
@@ -369,26 +418,34 @@ class Options {
 			Hub.emit(entry.event, null);
 	}
 
-	/** A key went down: the actions bound to it are pressed, unless the settings menu is taking it. */
+	/** A key went down: the action it is for is pressed, unless the settings menu is taking it. */
 	static function keyDown(code:UInt):Bool {
 		hideFailed();
 		var key:Int = code;
 		if (key == 0 || picking())
 			return false;
-		var kept = false;
+		var entry = answering(key);
+		if (entry == null || !listened(entry.event))
+			return false;
+		Hub.emit(entry.event, null);
+		return true;
+	}
+
+	/**
+	 * The action a key is for as the modifiers stand: of those bound to it whose modifiers are held, the
+	 * one that asks for the most, the first declared when several do. The others stay silent.
+	 */
+	static function answering(key:Int):Null<Entry> {
+		var best:Null<Entry> = null;
 		for (mod in mods) {
 			if (!mod.core.alive)
 				continue;
-			for (entry in mod.entries) {
-				if (entry.kind != Entry.KEY || (entry.key != key && entry.alternate != key) || !modifiersHeld(entry))
-					continue;
-				if (listened(entry.event)) {
-					kept = true;
-					Hub.emit(entry.event, null);
-				}
-			}
+			for (entry in mod.entries)
+				if (entry.kind == Entry.KEY && (entry.key == key || entry.alternate == key) && modifiersHeld(entry)
+					&& (best == null || entry.modifiers() > best.modifiers()))
+					best = entry;
 		}
-		return kept;
+		return best;
 	}
 
 	static function listened(event:String):Bool {
@@ -414,9 +471,8 @@ class Options {
 	}
 
 	static function isHeld(entry:Entry):Bool {
-		if (!entry.owner.core.alive || !modifiersHeld(entry))
-			return false;
-		return (entry.key != 0 && held.exists(entry.key)) || (entry.alternate != 0 && held.exists(entry.alternate));
+		return (entry.key != 0 && held.exists(entry.key) && answering(entry.key) == entry)
+			|| (entry.alternate != 0 && held.exists(entry.alternate) && answering(entry.alternate) == entry);
 	}
 
 	static function modifiersLabel(entry:Entry):String {
