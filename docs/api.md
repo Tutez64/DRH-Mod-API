@@ -9,7 +9,7 @@ A mod written only against this page is a stable-only mod, labelled `API` in the
 <!-- api:reference, written by tools/ApiDoc.hx from the comments of src/: change those -->
 
 - [`mods.api`](#modsapi): [Mod](#mod), [Context](#context), [MenuButton](#menubutton), [State](#state), [Subscription](#subscription), [Dictionaries](#dictionaries)
-- [`mods.api.dungeon`](#modsapidungeon): [Floor](#floor), [Tile](#tile), [Monster](#monster), [Hero](#hero), [Player](#player)
+- [`mods.api.dungeon`](#modsapidungeon): [Dungeon](#dungeon), [Floor](#floor), [Tile](#tile), [Monster](#monster), [Hero](#hero), [Player](#player)
 - [`mods.api.account`](#modsapiaccount): [Account](#account), [Inventory](#inventory), [OwnedHero](#ownedhero), [Weapon](#weapon), [Pet](#pet), [Stack](#stack)
 - [`mods.api.settings`](#modsapisettings): [Settings](#settings), [Flag](#flag), [Choice](#choice), [Slider](#slider), [Button](#button), [Keys](#keys), [KeyAction](#keyaction)
 - [Drawing](#drawing)
@@ -94,7 +94,8 @@ A hero and its player are two objects: a [`Hero`](#hero) is what a player plays 
 | --- | --- | --- | --- |
 | `account` | [`Null<Account>`](#account) | 1.0 | The account, null until `ready`. |
 | `inTown` | `Bool` | 1.2 | Whether the game is in town: true from `onTownEnter` to `onTownExit`. |
-| `floor` | [`Null<Floor>`](#floor) | 1.0 | The dungeon floor in progress; null in town. |
+| `dungeon` | [`Null<Dungeon>`](#dungeon) | 1.8 | The dungeon in progress, from its first `onFloorEnter`: still there between two floors and on the results. Null once it is left, for the town (before `onTownEnter`) or for another dungeon. |
+| `floor` | [`Null<Floor>`](#floor) | 1.0 | The dungeon floor in progress; null in town, and between two floors. |
 | `heroes` | [`Array<Hero>`](#hero) | 1.0 | The heroes on the floor, local and remote. A copy. |
 | `players` | [`Array<Player>`](#player) | 1.0 | The players met in the dungeon in progress, in order of arrival, those who left included; emptied when it is left, for the town (before `onTownEnter`) or for another dungeon. A copy. |
 
@@ -130,6 +131,18 @@ Read a `Map` or a `GMMap` with `get` rather than with its own `itemFor`: for a k
 
 ## mods.api.dungeon
 
+### Dungeon
+
+`mods.api.dungeon.Dungeon`, since 1.8
+
+The dungeon in progress: [`State.dungeon`](#state). What it says does not change from one floor to the next.
+
+| Member | Type | Since | What |
+| --- | --- | --- | --- |
+| `name` | `String` | 1.8 | Its name, as the game's map shows it. |
+| `floorCount` | `Int` | 1.8 | How many floors it has, an infinite one included, where the game does not show it. |
+| `map` | `String` | 1.8 | The game's map node constant. |
+
 ### Floor
 
 `mods.api.dungeon.Floor`, since 1.0
@@ -140,7 +153,7 @@ A dungeon floor.
 | --- | --- | --- | --- |
 | `id` | `UInt` | 1.0 | The floor's object id. |
 | `number` | `Int` | 1.0 | 1-based index of the floor inside its dungeon. |
-| `map` | `String` | 1.0 | The game's map node constant; empty once the floor is gone. |
+| `map` | `String` | 1.0 | Its dungeon's [`Dungeon.map`](#dungeon); empty once the floor is gone. |
 | `tiles` | [`Array<Tile>`](#tile) | 1.1 | Its tiles as the server laid them out, read now: the whole floor from the start, rooms not reached yet included. Filler the server sends is in it, not the filler the game adds on its own around the floor. Empty once the floor is gone. A copy. |
 | `monsters` | [`Array<Monster>`](#monster) | 1.1 | The heroes' living enemies the game knows on the floor, read now: rooms not reached yet included, and those a generator spawns later. Anything of the foes' team, such as the Cracked Walls guarding the Golem in Twisted Jungle Boss or the Barrel Monsters of Knight Fortress Boss; not breakable props, nor traps that hurt everyone. None yet at `onFloorEnter`; empty once the floor is gone. A copy. |
 

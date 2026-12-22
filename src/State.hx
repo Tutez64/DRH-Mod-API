@@ -2,6 +2,7 @@ package mods.api;
 
 import mods.api._internal.Hub;
 import mods.api.account.Account;
+import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
 import mods.api.dungeon.Player;
@@ -25,7 +26,14 @@ class State {
 	 */
 	public var inTown(get, never):Bool;
 
-	/** The dungeon floor in progress; null in town. */
+	/**
+	 * The dungeon in progress, from its first `onFloorEnter`: still there between two floors and on the
+	 * results. Null once it is left, for the town (before `onTownEnter`) or for another dungeon.
+	 * @since 1.8
+	 */
+	public var dungeon(default, null):Null<Dungeon>;
+
+	/** The dungeon floor in progress; null in town, and between two floors. */
 	public var floor(default, null):Null<Floor>;
 
 	/** The heroes on the floor, local and remote. A copy. */
@@ -59,6 +67,11 @@ class State {
 	@:allow(mods.api._internal.Hub)
 	function setAccount(value:Null<Account>):Void {
 		account = value;
+	}
+
+	@:allow(mods.api._internal.Hub)
+	function setDungeon(value:Null<Dungeon>):Void {
+		dungeon = value;
 	}
 
 	@:allow(mods.api._internal.Hub)

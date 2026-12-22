@@ -8,6 +8,7 @@ At tag time, copy these sections into the GitHub release notes.
   - The player chooses where each shows, or hides it, in the settings of the `api`: a mod needs no option for that.
 - `Dictionaries` also takes the game's `Map` and `GMMap`, such as `friendInfos` and `heroById`: `get` gives null for a missing entry, unlike their own `itemFor`.
 - `Hero.hp`, `maxHp`, `mana` and `maxMana`.
+- `State.dungeon`: its displayed name and how many floors it has, between floors and on the results too.
 - Mods' key actions with different modifiers share a key: M and Ctrl+Shift+M can be two actions'.
 
 ## Fixed

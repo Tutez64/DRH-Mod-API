@@ -55,7 +55,7 @@ class ApiDoc {
 	/** The sections of the page and the order of their types; a type not listed comes last in its package. */
 	static var ORDER = [
 		{pack: "mods.api", types: ["Mod", "Context", "MenuButton", "State", "Subscription", "Dictionaries"]},
-		{pack: "mods.api.dungeon", types: ["Floor", "Tile", "Monster", "Hero", "Player"]},
+		{pack: "mods.api.dungeon", types: ["Dungeon", "Floor", "Tile", "Monster", "Hero", "Player"]},
 		{pack: "mods.api.account", types: ["Account", "Inventory", "OwnedHero", "Weapon", "Pet", "Stack"]},
 		{pack: "mods.api.settings", types: ["Settings", "Flag", "Choice", "Slider", "Button", "Keys", "KeyAction"]}
 	];

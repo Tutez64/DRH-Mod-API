@@ -17,7 +17,7 @@ class Floor {
 	/** 1-based index of the floor inside its dungeon. */
 	public var number(get, never):Int;
 
-	/** The game's map node constant; empty once the floor is gone. */
+	/** Its dungeon's `Dungeon.map`; empty once the floor is gone. */
 	public var map(get, never):String;
 
 	/**

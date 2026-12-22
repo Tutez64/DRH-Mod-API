@@ -13,6 +13,7 @@ import facade.DBFacade;
 import modding.ModContext;
 import modding.ModSubscription;
 import mods.api.account.Account;
+import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
 import mods.api.dungeon.Monster;
@@ -153,7 +154,7 @@ class Hub {
 			onMap = true;
 		// The end screen's next dungeon goes there without the town.
 		else if (Std.isOfType(state, LoadingScreenState))
-			forgetPlayers();
+			leaveDungeon();
 		else if (Std.isOfType(state, ActorDeadState)) {
 			var dead:ActorDeadState = cast state;
 			foeDied(@:privateAccess dead.mActorGameObject);
@@ -458,6 +459,8 @@ class Hub {
 		var floor = new Floor(object);
 		floors.set(Std.string(object.id), floor);
 		state.setFloor(floor);
+		if (state.dungeon == null)
+			state.setDungeon(new Dungeon(object));
 		emit(FLOOR_ENTER, floor);
 		var known:Null<Array<Foe>> = foes.get(Std.string(object.id));
 		if (known != null)
@@ -490,12 +493,13 @@ class Hub {
 
 	static function townEnter():Void {
 		inTown = true;
-		forgetPlayers();
+		leaveDungeon();
 		emit(TOWN_ENTER, null);
 	}
 
-	static function forgetPlayers():Void {
+	static function leaveDungeon():Void {
 		players = new Map();
 		state.clearPlayers();
+		state.setDungeon(null);
 	}
 }
