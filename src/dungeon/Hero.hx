@@ -38,6 +38,16 @@ class Hero {
 	public var x(get, never):Float;
 	public var y(get, never):Float;
 
+	/**
+	 * Hit points and mana left, and the most the hero can have now, its buffs counted. `hp` is 0 while
+	 * the hero is down.
+	 * @since 1.8
+	 */
+	public var hp(get, never):UInt;
+	public var maxHp(get, never):UInt;
+	public var mana(get, never):UInt;
+	public var maxMana(get, never):UInt;
+
 	/** Equipped weapons by slot, empty slots left out. A copy. */
 	public var weapons(get, never):Array<Weapon>;
 
@@ -98,6 +108,26 @@ class Hero {
 	function get_y():Float {
 		var live = live();
 		return live == null ? 0 : live.position.y;
+	}
+
+	function get_hp():UInt {
+		var live = live();
+		return live == null ? 0 : live.hitPoints;
+	}
+
+	function get_maxHp():UInt {
+		var live = live();
+		return live == null ? 0 : Std.int(live.maxHitPoints);
+	}
+
+	function get_mana():UInt {
+		var live = live();
+		return live == null ? 0 : live.manaPoints;
+	}
+
+	function get_maxMana():UInt {
+		var live = live();
+		return live == null ? 0 : Std.int(live.maxManaPoints);
 	}
 
 	function get_weapons():Array<Weapon> {

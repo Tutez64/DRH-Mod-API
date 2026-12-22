@@ -189,6 +189,7 @@ A hero on a dungeon floor. Fields read the live hero and go empty after the `onH
 | `level` | `UInt` | 1.0 |  |
 | `ascension` | `UInt` | 1.4 | How many times the hero ascended: the number in its star. 0 for a hero that never did. |
 | `x`, `y` | `Float` | 1.1 | World position; 0 once gone. |
+| `hp`, `maxHp`, `mana`, `maxMana` | `UInt` | 1.8 | Hit points and mana left, and the most the hero can have now, its buffs counted. `hp` is 0 while the hero is down. |
 | `weapons` | [`Array<Weapon>`](#weapon) | 1.0 | Equipped weapons by slot, empty slots left out. A copy. |
 
 ### Player
