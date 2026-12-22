@@ -4,7 +4,7 @@ Everything the `api` mod offers, by package. Its version covers this text: a fix
 
 `mods.api._internal` is not part of it.
 
-A mod written only against this page is a stable-only mod, labelled `API` in the launcher: it keeps working across DRH updates as long as the `api` major does not change. Drawing on the overlay with OpenFL is part of it. Anything else of the game is [beyond the `api`](#beyond-the-api).
+A mod written only against this page, [`Context.art`](#context) and [`Dictionaries`](#dictionaries) aside, is a stable-only mod, labelled `API` in the launcher: it keeps working across DRH updates as long as the `api` major does not change. Drawing on the overlay with OpenFL is part of it. Anything else of the game is [beyond the `api`](#beyond-the-api).
 
 <!-- api:reference, written by tools/ApiDoc.hx from the comments of src/: change those -->
 
@@ -53,6 +53,7 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `core` | `ModContext` | 1.0 | The core this context wraps: [beyond the `api`](#beyond-the-api). |
 | `save(name:String, value:Dynamic)` | `Bool` | 1.8 | Keeps `value` under that name, for `load` to give back in this run or a later one: a number, a text, a boolean, null, an array or an anonymous object of those. It is `<name>.json` in `data`, written so that a game stopped meanwhile leaves the old value or the new one, never a part. Written at once: on a change, not at each frame. False, and logged, when the file could not be written. A name is made of letters, digits, `_` and `-`; `settings` is the `api`'s. |
 | `load(name:String)` | `Dynamic` | 1.8 | What `save` kept under that name, null for nothing. A file the mod wrote itself as `<name>.json` in `data` is read too. The player can change it or remove it: check what it holds. |
+| `art(swf:String, symbol:String, ready:Null<MovieClip>->Void)` | `Void` | 1.8 | A picture of the game: the symbol of that name in one of its files, such as `popup` in `Resources/Art2D/UI/db_UI_town.swf`. `ready` receives a new clip each time, the mod's to place, scale, stop or take apart, or null when the game has none by that name. It is called at once when the game has the file in memory, later otherwise, and no more once the mod failed. The `api` does the loading: there is nothing to destroy. From `ready` on. The game's files are [beyond the `api`](#beyond-the-api): using this makes the mod `extends`. A later DRH may rename a picture, change it or drop it: on null, the mod does without. |
 | `log(message:String)` | `Void` | 1.0 | Writes `mod <id>: <message>` to the game's log, and to the output of `--run-mod`. |
 | `isActive(id:String)` | `Bool` | 1.5 | Whether the mod of that id runs: enabled, started, and not failed since. Ask from `ready` on: in `init`, a mod that starts after this one is not there yet. |
 | `menuButton(icon:Null<Sprite->Void>, places:Array<String>)` | [`MenuButton`](#menubutton) | 1.8 | Adds the mod's round button under the game's settings one, for a window of the mod's. One for a mod: it goes by the mod's name, and a second is refused. `icon` draws its picture ([`MenuButton.icon`](#menubutton)), null until the mod has its art. `places` is where it makes sense, [`MenuButton.TOWN`](#menubutton), [`MenuButton.DUNGEONS`](#menubutton) or both: the player picks among them, or hides it. Add it in `init`. |
@@ -116,7 +117,7 @@ What subscribing a handler returns, such as each `on...` of [`Context`](#context
 
 `mods.api.Dictionaries`, since 1.4
 
-Reads and writes a dictionary of the game, met [beyond the `api`](#beyond-the-api): an `ASDictionary` in its classes or, since 1.8, a `Map` (`dbAccountInfo.friendInfos`) or a `GMMap` (`gameMaster.heroById`).
+Reads and writes a dictionary of the game, met [beyond the `api`](#beyond-the-api): an `ASDictionary` in its classes or, since 1.8, a `Map` (`dbAccountInfo.friendInfos`) or a `GMMap` (`gameMaster.heroById`). A mod using this is `extends`.
 
 An `ASDictionary` keeps the entries whose key is a text, a number or a boolean apart from the others. A mod's own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them: what the game wrote the mod does not see, and what a mod writes the game does not find. These reach every entry, whatever its key. Anything that is not a dictionary is refused with a throw.
 
@@ -407,12 +408,12 @@ A key action, declared with [`Keys.action`](#keys).
 
 ## Drawing
 
-Add OpenFL display objects to `context.overlay`; place them with `viewWidth` and `viewHeight`. The game scales the overlay with its view, so these stay the same whatever the window's size (1920 by 1080 in DRH 19); a window of another shape shows bands outside them. `createPortrait`, `createAscensionStar` and `createIcon` return OpenFL `Sprite`s for the overlay: their art appears once loaded. They need no cleanup: drop them like any sprite.
+Add OpenFL display objects to `context.overlay`; place them with `viewWidth` and `viewHeight`. The game scales the overlay with its view, so these stay the same whatever the window's size (1920 by 1080 in DRH 19); a window of another shape shows bands outside them. `createPortrait`, `createAscensionStar` and `createIcon` return OpenFL `Sprite`s for the overlay: their art appears once loaded. They need no cleanup: drop them like any sprite. Any other picture of the game comes from [`Context.art`](#context), which makes the mod `extends`.
 
 ## Beyond the `api`
 
 `context.core` is the game's core (`modding.ModContext`), and through it the game's own classes: its generic events (any game object ready or gone, fields the server sends, state changes), `facade` (from `ready`), and from there the game's event bus (`facade.eventManager`). Using any of it makes the mod `extends`: `uses: ["extends"]` and `drh` in `mod.json`, a warning in the launcher, and no promise across DRH updates. [DRH-Mod-Inspector](https://github.com/Tutez64/DRH-Mod-Inspector) is an example, and a tool to see what is there. The core's events and rules: [Game events](https://github.com/Tutez64/Dungeon-Rampage-Haxe/blob/master/docs/modding.md#game-events).
 
-A dictionary of the game met there is read and written with [`Dictionaries`](#dictionaries).
+Two parts of the `api` serve such mods: [`Dictionaries`](#dictionaries), for a dictionary of the game met there, and [`Context.art`](#context), for the game's pictures. Their own signatures keep the `api`'s promise, what they reach in the game does not: a mod using either is `extends`.
 
 What a mod needs from there and others would too is a candidate for a later `api`: say so on Discord or in this repository's issues.

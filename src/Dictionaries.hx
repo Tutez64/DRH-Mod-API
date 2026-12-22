@@ -6,6 +6,7 @@ import gameMasterDictionary.GMMap;
 /**
  * Reads and writes a dictionary of the game, met [beyond the `api`](#beyond-the-api): an `ASDictionary`
  * in its classes or, since 1.8, a `Map` (`dbAccountInfo.friendInfos`) or a `GMMap` (`gameMaster.heroById`).
+ * A mod using this is `extends`.
  *
  * An `ASDictionary` keeps the entries whose key is a text, a number or a boolean apart from the others. A
  * mod's own `dictionary[key]`, `get`, `set`, `exists`, `remove`, `keys` and loops on it do not reach them:

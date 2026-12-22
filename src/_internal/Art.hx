@@ -11,9 +11,11 @@ import flash.events.Event;
 import flash.geom.Point;
 import gameMasterDictionary.GMRarity;
 import gameMasterDictionary.GMWeaponItem;
+import modding.ModContext;
 import mods.api.Dictionaries;
 // By their own names: a type test through the flash alias answers false in a compiled mod.
 import openfl.display.DisplayObjectContainer;
+import openfl.display.MovieClip;
 import openfl.text.TextField;
 import uI.inventory.UIWeaponTooltip;
 
@@ -22,6 +24,7 @@ import uI.inventory.UIWeaponTooltip;
  * it stops a load still in progress and destroys its tooltip; otherwise the GC takes it like any
  * sprite, since the swfs stay in the game's cache. Not for mods: they go through `Weapon` and `Hero`.
  */
+@:allow(mods.api.Context)
 @:allow(mods.api.account.Weapon)
 @:allow(mods.api.dungeon.Player)
 class Art {
@@ -42,6 +45,46 @@ class Art {
 
 	/** Part of the square the icon's own bounds fill. */
 	static inline final ICON_SHARE:Float = 1;
+
+	/** Loads what mods ask for by name, for all of them: what it loaded stays in the game's cache, not in it. */
+	static var shared:Null<AssetLoadingComponent>;
+
+	/** Hands `owner` a new clip of a symbol, or null, from its own code or from the game's. */
+	static function give(owner:ModContext, swf:String, symbol:String, ready:Null<MovieClip>->Void):Void {
+		if (ready == null)
+			throw "art: ready is null";
+		var facade = Hub.facade();
+		if (facade == null)
+			throw "art: the game has none before ready";
+		function hand(clip:Null<MovieClip>) {
+			if (!owner.alive)
+				return;
+			if (clip == null)
+				owner.log("art: no " + symbol + " in " + swf);
+			try {
+				ready(clip);
+			} catch (e:Dynamic) {
+				owner.log("art " + symbol + ": " + Std.string(e));
+			}
+		}
+		if (swf == null || swf == "" || symbol == null || symbol == "") {
+			hand(null);
+			return;
+		}
+		if (shared == null)
+			shared = new AssetLoadingComponent(facade);
+		shared.getSwfAsset(DBFacade.buildFullDownloadPath(swf), function(asset:SwfAsset) {
+			var clip:Null<MovieClip> = null;
+			try {
+				var type:Dynamic = asset.getClass(symbol, true);
+				if (type != null)
+					clip = Std.downcast(ASCompat.createInstance(type, []), MovieClip);
+			} catch (e:Dynamic) {
+				owner.log("art " + symbol + ": " + Std.string(e));
+			}
+			hand(clip);
+		}, function() hand(null));
+	}
 
 	static function weaponIcon(id:UInt, power:UInt, requiredLevel:UInt, rarityId:UInt, modifier1:UInt, modifier2:UInt, legendaryModifier:UInt,
 			size:Float):Sprite {

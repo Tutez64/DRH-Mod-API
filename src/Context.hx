@@ -1,6 +1,7 @@
 package mods.api;
 
 import modding.ModContext;
+import mods.api._internal.Art;
 import mods.api._internal.DataFile;
 import mods.api._internal.Hub;
 import mods.api._internal.MenuButtons;
@@ -9,6 +10,7 @@ import mods.api.dungeon.Hero;
 import mods.api.dungeon.Monster;
 import mods.api.settings.Keys;
 import mods.api.settings.Settings;
+import openfl.display.MovieClip;
 import openfl.display.Sprite;
 
 /**
@@ -143,6 +145,21 @@ class Context {
 		if (name == null || !~/^[A-Za-z0-9_-]+$/.match(name) || name.toLowerCase() == "settings")
 			throw "save and load: not a name for a file: " + name;
 		return data + "/" + name + ".json";
+	}
+
+	/**
+	 * A picture of the game: the symbol of that name in one of its files, such as `popup` in
+	 * `Resources/Art2D/UI/db_UI_town.swf`. `ready` receives a new clip each time, the mod's to place,
+	 * scale, stop or take apart, or null when the game has none by that name. It is called at once when the
+	 * game has the file in memory, later otherwise, and no more once the mod failed. The `api` does the
+	 * loading: there is nothing to destroy. From `ready` on.
+	 *
+	 * The game's files are [beyond the `api`](#beyond-the-api): using this makes the mod `extends`. A later
+	 * DRH may rename a picture, change it or drop it: on null, the mod does without.
+	 * @since 1.8
+	 */
+	public function art(swf:String, symbol:String, ready:Null<MovieClip>->Void):Void {
+		Art.give(core, swf, symbol, ready);
 	}
 
 	/** Writes `mod <id>: <message>` to the game's log, and to the output of `--run-mod`. */
