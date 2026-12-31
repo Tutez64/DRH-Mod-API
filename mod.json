@@ -4,7 +4,7 @@
   "description": "The official API every mod builds on: a stable layer over the game, so mods keep working across its updates.",
   "version": "1.8.1",
   "author": "Tutez",
-  "drh": "22",
+  "drh": "21-22",
   "entry": "Main",
   "uses": ["extends"]
 }
