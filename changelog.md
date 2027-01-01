@@ -9,4 +9,8 @@ At tag time, copy these sections into the GitHub release notes.
 - `Context.onHeroHurt`: a hero's hit points changed, down or up, as `onMonsterHurt` tells for the monsters.
 - `Context.placeOf` and `Context.toOverlay`: where a hero, a monster or a point of the dungeon is on the overlay, to draw by it.
 
+## Improved
+
+- The round buttons show on the dungeon's end screen too, where it covered them.
+
 Mods using what is added declare `"api": "1.9"`. See [docs/api.md](docs/api.md) for the details.

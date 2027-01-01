@@ -85,7 +85,7 @@ With two mods' or more, a button opens and closes their list: the player's click
 | Member | Type | Since | What |
 | --- | --- | --- | --- |
 | `MenuButton.TOWN` | `"town"` | 1.8 | On the town's main screen. |
-| `MenuButton.DUNGEONS` | `"dungeons"` | 1.8 | During a run. |
+| `MenuButton.DUNGEONS` | `"dungeons"` | 1.8 | During a run, its end screen included. |
 | `icon` | `Null<Sprite->Void>` | 1.8 | Draws the icon into the sprite it is given, centred on its origin, in about 40 by 40. Called for each picture of it, the small one on the list's button included, and again whenever they are made anew. While null, the button does not show: set it once the mod has its art. |
 | `visible` | `Bool` | 1.8 | Whether the mod shows it, true at first. Hidden, it leaves no gap. |
 | `onPress(handler:Void->Void)` | [`Subscription`](#subscription) | 1.8 | The button is pressed: with the mouse, or in town with the arrows or a controller too. |

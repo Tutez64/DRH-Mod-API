@@ -19,7 +19,7 @@ class MenuButton {
 	/** On the town's main screen. */
 	public static inline final TOWN = "town";
 
-	/** During a run. */
+	/** During a run, its end screen included. */
 	public static inline final DUNGEONS = "dungeons";
 
 	/**

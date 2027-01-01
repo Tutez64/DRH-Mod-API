@@ -41,6 +41,9 @@ class MenuButtons {
 	/** The game's layer for its interface. */
 	static inline final LAYER = 50;
 
+	/** Over the end screen, which comes later in the same layer, and under the popups: the next one from the same corner. */
+	static inline final END_LAYER = 53;
+
 	/** The settings button's place and scale in town, and its scale in a dungeon. */
 	static inline final TOWN_X = 1861.0;
 
@@ -102,6 +105,9 @@ class MenuButtons {
 
 	/** The list as the player's clicks left it, in each place. */
 	static var kept:Map<String, Bool> = [MenuButton.TOWN => true, MenuButton.DUNGEONS => false];
+
+	/** Whether the dungeon's end screen shows. */
+	static var atEnd:Bool = false;
 
 	/** To be made again on the next frame: never from a button's own callback. */
 	static var stale:Bool = false;
@@ -213,8 +219,15 @@ class MenuButtons {
 			moved(null, null);
 	}
 
+	/** The dungeon's end screen is about to cover them. */
+	static function dungeonEnded():Void {
+		atEnd = true;
+		changed();
+	}
+
 	static function moved(to:Null<String>, screen:Null<HomeState>):Void {
 		clear();
+		atEnd = false;
 		place = to;
 		home = screen;
 		passing = false;
@@ -293,7 +306,7 @@ class MenuButtons {
 			arrow.y = y + half + 3;
 			root.addChild(arrow);
 		}
-		facade.sceneGraphManager.addChild(root, LAYER);
+		facade.sceneGraphManager.addChild(root, atEnd ? END_LAYER : LAYER);
 		show();
 		if (hadFocus && home != null)
 			focus(wasFocused >= 0 && wasFocused < listed.length && opened() ? listed[wasFocused] : head);

@@ -425,6 +425,7 @@ class Hub {
 		if (dungeon == null || dungeon.ended)
 			return;
 		dungeon.end(summary.dungeonSuccess != 0);
+		MenuButtons.dungeonEnded();
 		emit(DUNGEON_END, dungeon);
 	}
 
