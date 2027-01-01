@@ -16,6 +16,7 @@ import facade.DBFacade;
 import modding.ModContext;
 import modding.ModSubscription;
 import mods.api.account.Account;
+import mods.api.dungeon.ChatMessage;
 import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
@@ -46,6 +47,11 @@ class Hub {
 
 	/** The game's own event for an actor's hit points, sent each time they are set, under a name that ends with the actor's id. */
 	static inline final HP_UPDATE = "HpEvent_HP_UPDATE_";
+
+	/** The game's own event for a line of the chat, under a name that ends with its player's account. */
+	static inline final CHAT_UPDATE = "ChatEvent_INCOMING_CHAT_UPDATE_";
+
+	static inline final CHAT = "chat";
 
 	static inline final DUNGEON_END = "dungeonEnd";
 
@@ -98,6 +104,9 @@ class Hub {
 	static var lastLeft:Array<Player> = [];
 
 	static var lastLeftAt:Float = 0;
+
+	/** What listens to the chat of each player's object, by account. */
+	static var chatters:Map<String, Dynamic> = new Map();
 
 	static var floors:Map<String, Floor> = new Map();
 
@@ -337,6 +346,13 @@ class Hub {
 	 */
 	static function playerReady(object:PlayerGameObject):Void {
 		setLeft(object.id, false);
+		var facade = facade();
+		var key = Std.string(object.id);
+		if (facade == null || chatters.exists(key))
+			return;
+		var listener:Dynamic = function(event:Dynamic) chatted(object, event.message);
+		chatters.set(key, listener);
+		facade.eventManager.addEventListener(CHAT_UPDATE + key, listener);
 	}
 
 	static function playerGone(object:PlayerGameObject):Void {
@@ -344,6 +360,13 @@ class Hub {
 			stayed();
 		else
 			setLeft(object.id, true);
+		var facade = facade();
+		var key = Std.string(object.id);
+		var listener:Dynamic = chatters.get(key);
+		if (facade == null || listener == null)
+			return;
+		chatters.remove(key);
+		facade.eventManager.removeEventListener(CHAT_UPDATE + key, listener);
 	}
 
 	static function setLeft(account:UInt, left:Bool):Void {
@@ -368,6 +391,14 @@ class Hub {
 			for (player in lastLeft)
 				player.left = false;
 		lastLeft = [];
+	}
+
+	static function chatted(object:PlayerGameObject, line:Null<String>):Void {
+		if (line == null || !heard(CHAT))
+			return;
+		var name = object.screenName;
+		emit(CHAT, new ChatMessage(object.id, name == null ? "" : name, Std.isOfType(object, PlayerGameObjectOwner), line,
+			players.get(Std.string(object.id))));
 	}
 
 	/** The results arrive, the dungeon's last floor still there or not. */

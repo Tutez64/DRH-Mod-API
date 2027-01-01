@@ -9,7 +9,7 @@ A mod written only against this page, [`Context.art`](#context) and [`Dictionari
 <!-- api:reference, written by tools/ApiDoc.hx from the comments of src/: change those -->
 
 - [`mods.api`](#modsapi): [Mod](#mod), [Context](#context), [MenuButton](#menubutton), [State](#state), [Subscription](#subscription), [Dictionaries](#dictionaries)
-- [`mods.api.dungeon`](#modsapidungeon): [Dungeon](#dungeon), [Floor](#floor), [Tile](#tile), [Monster](#monster), [Hero](#hero), [Player](#player)
+- [`mods.api.dungeon`](#modsapidungeon): [Dungeon](#dungeon), [Floor](#floor), [Tile](#tile), [Monster](#monster), [Hero](#hero), [Player](#player), [ChatMessage](#chatmessage)
 - [`mods.api.account`](#modsapiaccount): [Account](#account), [Inventory](#inventory), [OwnedHero](#ownedhero), [Weapon](#weapon), [Pet](#pet), [Stack](#stack)
 - [`mods.api.settings`](#modsapisettings): [Settings](#settings), [Flag](#flag), [Choice](#choice), [Slider](#slider), [Button](#button), [Keys](#keys), [KeyAction](#keyaction)
 - [Drawing](#drawing)
@@ -64,6 +64,7 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `onFloorExit(handler:Floor->Void)` | [`Subscription`](#subscription) | 1.0 | A dungeon floor ends. |
 | `onHeroSpawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero, local or of another player, is on a dungeon floor and ready. Always after its floor's `onFloorEnter`. |
 | `onHeroDespawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero leaves the floor. It still reads in the handlers, empty after them. |
+| `onChat(handler:ChatMessage->Void)` | [`Subscription`](#subscription) | 1.9 | A player of the dungeon writes in the chat, the local one included. |
 | `onDungeonEnd(handler:Dungeon->Void)` | [`Subscription`](#subscription) | 1.9 | The results of the dungeon are in, [`Dungeon.won`](#dungeon) with them: once for a dungeon, before its end screen shows. Not for one the player leaves before, which only ends in town. |
 | `onMonsterSpawned(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | An enemy of the heroes, as [`Floor.monsters`](#floor) lists them, is ready on the floor. Always after its floor's `onFloorEnter`. |
 | `onMonsterHurt(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | The hit points of a monster told as spawned changed, down or up. |
@@ -232,6 +233,19 @@ A player met in the dungeon in progress, the local one included, kept once they 
 | `addFriend(?sent:Void->Void)` | `Bool` | 1.0 | Sends a friend request, as the end screen does. |
 | `block(?sent:Void->Void)` | `Bool` | 1.0 | Asks for confirmation with the game's popup, then blocks the player. |
 | `report(?sent:Void->Void)` | `Bool` | 1.0 | Opens the game's report popup. The match lists the players with a hero on the floor, plus this one if they have left, close to the end screen's four slots. |
+
+### ChatMessage
+
+`mods.api.dungeon.ChatMessage`, since 1.9
+
+A line a player wrote in the dungeon's chat, told by [`Context.onChat`](#context). It stays as it was received.
+
+| Member | Type | Since | What |
+| --- | --- | --- | --- |
+| `accountId`, `name` | `UInt`, `String` | 1.9 | Who wrote it: their account and their screen name. |
+| `local` | `Bool` | 1.9 | True for the local player's own. |
+| `text` | `String` | 1.9 | What they wrote, without their name, as the server sent it. |
+| `player` | [`Null<Player>`](#player) | 1.9 | Its player, null for one whose hero has not been met yet. |
 
 ## mods.api.account
 

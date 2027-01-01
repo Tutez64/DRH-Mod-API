@@ -5,6 +5,7 @@ import mods.api._internal.Art;
 import mods.api._internal.DataFile;
 import mods.api._internal.Hub;
 import mods.api._internal.MenuButtons;
+import mods.api.dungeon.ChatMessage;
 import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
@@ -228,6 +229,14 @@ class Context {
 	/** A hero leaves the floor. It still reads in the handlers, empty after them. */
 	public function onHeroDespawned(handler:Hero->Void):Subscription {
 		return Hub.listen(core, Hub.HERO_DESPAWNED, handler);
+	}
+
+	/**
+	 * A player of the dungeon writes in the chat, the local one included.
+	 * @since 1.9
+	 */
+	public function onChat(handler:ChatMessage->Void):Subscription {
+		return Hub.listen(core, Hub.CHAT, handler);
 	}
 
 	/**
