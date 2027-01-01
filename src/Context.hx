@@ -5,6 +5,7 @@ import mods.api._internal.Art;
 import mods.api._internal.DataFile;
 import mods.api._internal.Hub;
 import mods.api._internal.MenuButtons;
+import mods.api.dungeon.Dungeon;
 import mods.api.dungeon.Floor;
 import mods.api.dungeon.Hero;
 import mods.api.dungeon.Monster;
@@ -227,6 +228,15 @@ class Context {
 	/** A hero leaves the floor. It still reads in the handlers, empty after them. */
 	public function onHeroDespawned(handler:Hero->Void):Subscription {
 		return Hub.listen(core, Hub.HERO_DESPAWNED, handler);
+	}
+
+	/**
+	 * The results of the dungeon are in, `Dungeon.won` with them: once for a dungeon, before its end screen
+	 * shows. Not for one the player leaves before, which only ends in town.
+	 * @since 1.9
+	 */
+	public function onDungeonEnd(handler:Dungeon->Void):Subscription {
+		return Hub.listen(core, Hub.DUNGEON_END, handler);
 	}
 
 	/**

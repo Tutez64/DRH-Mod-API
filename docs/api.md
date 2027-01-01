@@ -64,6 +64,7 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `onFloorExit(handler:Floor->Void)` | [`Subscription`](#subscription) | 1.0 | A dungeon floor ends. |
 | `onHeroSpawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero, local or of another player, is on a dungeon floor and ready. Always after its floor's `onFloorEnter`. |
 | `onHeroDespawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero leaves the floor. It still reads in the handlers, empty after them. |
+| `onDungeonEnd(handler:Dungeon->Void)` | [`Subscription`](#subscription) | 1.9 | The results of the dungeon are in, [`Dungeon.won`](#dungeon) with them: once for a dungeon, before its end screen shows. Not for one the player leaves before, which only ends in town. |
 | `onMonsterSpawned(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | An enemy of the heroes, as [`Floor.monsters`](#floor) lists them, is ready on the floor. Always after its floor's `onFloorEnter`. |
 | `onMonsterHurt(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | The hit points of a monster told as spawned changed, down or up. |
 | `onMonsterDespawned(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | A monster told as spawned died or left, or its floor ends: once for each, before its floor's `onFloorExit`. |
@@ -138,13 +139,15 @@ Read a `Map` or a `GMMap` with `get` rather than with its own `itemFor`: for a k
 
 `mods.api.dungeon.Dungeon`, since 1.8
 
-The dungeon in progress: [`State.dungeon`](#state). What it says does not change from one floor to the next.
+The dungeon in progress: [`State.dungeon`](#state). What it says does not change from one floor to the next; its end is told once.
 
 | Member | Type | Since | What |
 | --- | --- | --- | --- |
 | `name` | `String` | 1.8 | Its name, as the game's map shows it. |
 | `floorCount` | `Int` | 1.8 | How many floors it has, an infinite one included, where the game does not show it. |
 | `map` | `String` | 1.8 | The game's map node constant. |
+| `ended` | `Bool` | 1.9 | Whether its results are in: from [`Context.onDungeonEnd`](#context) until it is left. Still false for one the player leaves before. |
+| `won` | `Bool` | 1.9 | Whether the results count it as a victory; false until `ended`. |
 
 ### Floor
 

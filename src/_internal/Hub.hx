@@ -6,6 +6,7 @@ import brain.stateMachine.State;
 import brain.stateMachine.StateMachine;
 import dBGlobals.DBGlobal;
 import distributedObjects.DistributedDungeonFloor;
+import distributedObjects.DistributedDungeonSummary;
 import distributedObjects.HeroGameObject;
 import distributedObjects.HeroGameObjectOwner;
 import distributedObjects.NPCGameObject;
@@ -45,6 +46,8 @@ class Hub {
 
 	/** The game's own event for an actor's hit points, sent each time they are set, under a name that ends with the actor's id. */
 	static inline final HP_UPDATE = "HpEvent_HP_UPDATE_";
+
+	static inline final DUNGEON_END = "dungeonEnd";
 
 	static inline final FLOOR_ENTER = "floorEnter";
 
@@ -142,6 +145,8 @@ class Hub {
 			floorReady(cast object);
 		else if (Std.isOfType(object, PlayerGameObject))
 			playerReady(cast object);
+		else if (Std.isOfType(object, DistributedDungeonSummary))
+			dungeonEnded(cast object);
 	}
 
 	/** While the object is still whole. */
@@ -363,6 +368,15 @@ class Hub {
 			for (player in lastLeft)
 				player.left = false;
 		lastLeft = [];
+	}
+
+	/** The results arrive, the dungeon's last floor still there or not. */
+	static function dungeonEnded(summary:DistributedDungeonSummary):Void {
+		var dungeon = state.dungeon;
+		if (dungeon == null || dungeon.ended)
+			return;
+		dungeon.end(summary.dungeonSuccess != 0);
+		emit(DUNGEON_END, dungeon);
 	}
 
 	static function heroDespawned(object:HeroGameObject):Void {
