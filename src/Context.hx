@@ -14,6 +14,7 @@ import mods.api.settings.Keys;
 import mods.api.settings.Settings;
 import openfl.display.MovieClip;
 import openfl.display.Sprite;
+import openfl.geom.Point;
 
 /**
  * What `init` and `ready` receive.
@@ -162,6 +163,25 @@ class Context {
 	 */
 	public function art(swf:String, symbol:String, ready:Null<MovieClip>->Void):Void {
 		Art.give(core, swf, symbol, ready);
+	}
+
+	/**
+	 * Where a point of the dungeon is on `overlay` now, to draw there. It moves with the camera, so ask at
+	 * each frame. For a hero or a monster, `placeOf` follows it better. Null without a floor.
+	 * @since 1.9
+	 */
+	public function toOverlay(x:Float, y:Float):Null<Point> {
+		return Hub.toOverlay(overlay, x, y);
+	}
+
+	/**
+	 * Where the hero or the monster of that `id` is drawn on `overlay` now, at its feet: to draw by it, at
+	 * each frame. Its `x` and `y` are where the game has it, which the picture follows a little later.
+	 * Null once it is gone.
+	 * @since 1.9
+	 */
+	public function placeOf(id:UInt):Null<Point> {
+		return Hub.placeOf(overlay, id);
 	}
 
 	/** Writes `mod <id>: <message>` to the game's log, and to the output of `--run-mod`. */

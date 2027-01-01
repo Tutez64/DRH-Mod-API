@@ -1,5 +1,6 @@
 package mods.api._internal;
 
+import actor.ActorGameObject;
 import actor.stateMachine.ActorDeadState;
 import brain.gameObject.GameObject;
 import brain.stateMachine.State;
@@ -25,6 +26,8 @@ import mods.api.dungeon.Player;
 import mods.api.State;
 import mods.api.Subscription;
 import openfl.display.DisplayObjectContainer;
+import openfl.display.Sprite;
+import openfl.geom.Point;
 import stateMachine.mainStateMachine.LoadingScreenState;
 import stateMachine.mainStateMachine.TownState;
 import town.MapTownSubState;
@@ -375,6 +378,15 @@ class Hub {
 		facade.eventManager.removeEventListener(CHAT_UPDATE + key, listener);
 	}
 
+	/** Where an actor is drawn on a mod's layer now: its own position only moves at the game's ticks. */
+	static function placeOf(layer:Sprite, id:UInt):Null<Point> {
+		var facade = facade();
+		var actor = facade == null ? null : Std.downcast(facade.gameObjectManager.getReferenceFromId(id), ActorGameObject);
+		if (actor == null || actor.isDestroyed || actor.view == null || actor.view.root == null)
+			return null;
+		return toOverlay(layer, actor.view.root.x, actor.view.root.y);
+	}
+
 	static function setLeft(account:UInt, left:Bool):Void {
 		if (haxe.Timer.stamp() - lastLeftAt > 0.1)
 			lastLeft = [];
@@ -414,6 +426,14 @@ class Hub {
 			return;
 		dungeon.end(summary.dungeonSuccess != 0);
 		emit(DUNGEON_END, dungeon);
+	}
+
+	/** Where a point of the world is on a mod's layer now, null without a floor. */
+	static function toOverlay(layer:Sprite, x:Float, y:Float):Null<Point> {
+		var facade = facade();
+		if (facade == null || state.floor == null)
+			return null;
+		return layer.globalToLocal(facade.sceneGraphManager.worldTransformNode.localToGlobal(new Point(x, y)));
 	}
 
 	static function heroDespawned(object:HeroGameObject):Void {

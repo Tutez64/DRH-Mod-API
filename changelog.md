@@ -7,5 +7,6 @@ At tag time, copy these sections into the GitHub release notes.
 - `Context.onDungeonEnd`, `Dungeon.ended` and `Dungeon.won`: the results are in, and whether it is a victory.
 - `Context.onChat`: a player writes in the dungeon's chat, with their name and their text apart.
 - `Context.onHeroHurt`: a hero's hit points changed, down or up, as `onMonsterHurt` tells for the monsters.
+- `Context.placeOf` and `Context.toOverlay`: where a hero, a monster or a point of the dungeon is on the overlay, to draw by it.
 
 Mods using what is added declare `"api": "1.9"`. See [docs/api.md](docs/api.md) for the details.
