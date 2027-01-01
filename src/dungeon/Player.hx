@@ -34,6 +34,15 @@ class Player {
 	/** Its hero on the current floor; null between floors and once the player has left. */
 	public var hero(default, null):Null<Hero>;
 
+	/**
+	 * Whether they left the dungeon, as the end screen knows it. False while `hero` is null because they
+	 * finished the floor before the others or are still loading the next one. A lost connection shows once
+	 * the server gives up on it. Always false for the local player, whose own leaving changes nobody's.
+	 * @since 1.9
+	 */
+	@:allow(mods.api._internal.Hub)
+	public var left(default, null):Bool = false;
+
 	/** Whether the local account has this player as a friend. */
 	public var isFriend(get, never):Bool;
 

@@ -222,6 +222,7 @@ A player met in the dungeon in progress, the local one included, kept once they 
 | `local` | `Bool` | 1.0 | True for the local player. |
 | `name` | `String` | 1.0 | Screen name. |
 | `hero` | [`Null<Hero>`](#hero) | 1.0 | Its hero on the current floor; null between floors and once the player has left. |
+| `left` | `Bool` | 1.9 | Whether they left the dungeon, as the end screen knows it. False while `hero` is null because they finished the floor before the others or are still loading the next one. A lost connection shows once the server gives up on it. Always false for the local player, whose own leaving changes nobody's. |
 | `isFriend` | `Bool` | 1.0 | Whether the local account has this player as a friend. |
 | `createPortrait(size:Float)` | `Sprite` | 1.0 | The player's picture, as on the end screen: the icon of their hero's skin, centred in a `size` square. |
 | `createAscensionStar(size:Float)` | `Sprite` | 1.4 | The ascension star of their hero with its number, as the game shows it by a portrait, centred in a `size` square. Empty for a hero that never ascended. |

@@ -9,6 +9,8 @@ import distributedObjects.DistributedDungeonFloor;
 import distributedObjects.HeroGameObject;
 import distributedObjects.HeroGameObjectOwner;
 import distributedObjects.NPCGameObject;
+import distributedObjects.PlayerGameObject;
+import distributedObjects.PlayerGameObjectOwner;
 import facade.DBFacade;
 import modding.ModContext;
 import modding.ModSubscription;
@@ -89,6 +91,11 @@ class Hub {
 	/** Players met in the dungeon in progress, by account. Emptied when it is left, for the town or for another dungeon. */
 	static var players:Map<String, Player> = new Map();
 
+	/** The players who just left, and when. */
+	static var lastLeft:Array<Player> = [];
+
+	static var lastLeftAt:Float = 0;
+
 	static var floors:Map<String, Floor> = new Map();
 
 	/** The NPCs ready on each floor now, by the floor's object id: what `Floor.monsters` picks from. */
@@ -133,6 +140,8 @@ class Hub {
 			foeReady(cast object);
 		else if (Std.isOfType(object, DistributedDungeonFloor))
 			floorReady(cast object);
+		else if (Std.isOfType(object, PlayerGameObject))
+			playerReady(cast object);
 	}
 
 	/** While the object is still whole. */
@@ -143,6 +152,8 @@ class Hub {
 			foeGone(cast object);
 		else if (Std.isOfType(object, DistributedDungeonFloor))
 			floorExit(cast object);
+		else if (Std.isOfType(object, PlayerGameObject))
+			playerGone(cast object);
 	}
 
 	static function stateEnter(machine:StateMachine, state:State):Void {
@@ -313,6 +324,45 @@ class Hub {
 		heroes.set(key, hero);
 		state.addHero(hero);
 		emit(HERO_SPAWNED, hero);
+	}
+
+	/**
+	 * A player's object, whose id is their account, lives from one floor to the next, unlike their hero:
+	 * the server takes it away when they leave the dungeon, and the end screen greys them then.
+	 */
+	static function playerReady(object:PlayerGameObject):Void {
+		setLeft(object.id, false);
+	}
+
+	static function playerGone(object:PlayerGameObject):Void {
+		if (Std.isOfType(object, PlayerGameObjectOwner))
+			stayed();
+		else
+			setLeft(object.id, true);
+	}
+
+	static function setLeft(account:UInt, left:Bool):Void {
+		if (haxe.Timer.stamp() - lastLeftAt > 0.1)
+			lastLeft = [];
+		var player = players.get(Std.string(account));
+		if (player == null || player.local)
+			return;
+		player.left = left;
+		if (left) {
+			lastLeft.push(player);
+			lastLeftAt = haxe.Timer.stamp();
+		}
+	}
+
+	/**
+	 * The local player leaves: the server took the others away just before, in the same message, and they
+	 * did not leave. Those who did are long gone: 1.8 s at the least, over 54 recordings.
+	 */
+	static function stayed():Void {
+		if (haxe.Timer.stamp() - lastLeftAt < 0.1)
+			for (player in lastLeft)
+				player.left = false;
+		lastLeft = [];
 	}
 
 	static function heroDespawned(object:HeroGameObject):Void {
