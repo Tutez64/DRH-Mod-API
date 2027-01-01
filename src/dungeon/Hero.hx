@@ -40,7 +40,9 @@ class Hero {
 
 	/**
 	 * Hit points and mana left, and the most the hero can have now, its buffs counted. `hp` is 0 while
-	 * the hero is down.
+	 * the hero is down. At `onHeroSpawned`, `hp` and `mana` may be wrong, even 0 or above the most, when
+	 * the hero joins a floor under way: the server corrects them in the next instant. Read them when you
+	 * draw them.
 	 * @since 1.8
 	 */
 	public var hp(get, never):UInt;
@@ -52,6 +54,13 @@ class Hero {
 	public var weapons(get, never):Array<Weapon>;
 
 	var hero:HeroGameObject;
+
+	/** What listens to its hit points, and the ones last told. */
+	@:allow(mods.api._internal.Hub)
+	var listener:Dynamic;
+
+	@:allow(mods.api._internal.Hub)
+	var toldHp:UInt = 0;
 
 	@:allow(mods.api._internal.Hub)
 	function new(hero:HeroGameObject, local:Bool, player:Null<Player>) {

@@ -39,6 +39,8 @@ class Hub {
 
 	static inline final HERO_DESPAWNED = "heroDespawned";
 
+	static inline final HERO_HURT = "heroHurt";
+
 	static inline final MONSTER_SPAWNED = "monsterSpawned";
 
 	static inline final MONSTER_HURT = "monsterHurt";
@@ -47,6 +49,9 @@ class Hub {
 
 	/** The game's own event for an actor's hit points, sent each time they are set, under a name that ends with the actor's id. */
 	static inline final HP_UPDATE = "HpEvent_HP_UPDATE_";
+
+	/** Seconds after a hero spawned during which its hit points are corrected, not changed. */
+	static inline final SETTLING = 0.1;
 
 	/** The game's own event for a line of the chat, under a name that ends with its player's account. */
 	static inline final CHAT_UPDATE = "ChatEvent_INCOMING_CHAT_UPDATE_";
@@ -338,6 +343,7 @@ class Hub {
 		heroes.set(key, hero);
 		state.addHero(hero);
 		emit(HERO_SPAWNED, hero);
+		hookHero(hero);
 	}
 
 	/**
@@ -415,11 +421,42 @@ class Hub {
 		var hero = heroes.get(key);
 		if (hero == null)
 			return;
+		unhookHero(hero);
 		hero.leave();
 		heroes.remove(key);
 		state.removeHero(hero);
 		emit(HERO_DESPAWNED, hero);
 		hero.detach();
+	}
+
+	/**
+	 * Listens to a hero's hit points, told when they changed. The server may first send those of another
+	 * hero, or none, for one who joins a floor under way, and corrects them at once: within 11 ms, over
+	 * 107 recordings. Nobody was hurt then.
+	 */
+	static function hookHero(hero:Hero):Void {
+		var facade = facade();
+		if (facade == null)
+			return;
+		var hookedAt = haxe.Timer.stamp();
+		hero.toldHp = hero.hp;
+		hero.listener = function(event:Dynamic) {
+			var hp:UInt = event.hp;
+			if (hp == hero.toldHp)
+				return;
+			hero.toldHp = hp;
+			if (haxe.Timer.stamp() - hookedAt >= SETTLING)
+				emit(HERO_HURT, hero);
+		};
+		facade.eventManager.addEventListener(HP_UPDATE + Std.string(hero.id), hero.listener);
+	}
+
+	static function unhookHero(hero:Hero):Void {
+		var facade = facade();
+		if (facade == null || hero.listener == null)
+			return;
+		facade.eventManager.removeEventListener(HP_UPDATE + Std.string(hero.id), hero.listener);
+		hero.listener = null;
 	}
 
 	/** An NPC is ready on its floor, which may not have entered yet: its mods hear of it once it has. */

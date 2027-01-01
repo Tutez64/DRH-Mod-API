@@ -232,6 +232,15 @@ class Context {
 	}
 
 	/**
+	 * The hit points of a hero on the floor changed, down or up. At 0, it is down. The server's
+	 * correction just after `onHeroSpawned` is not told: see `Hero.hp`.
+	 * @since 1.9
+	 */
+	public function onHeroHurt(handler:Hero->Void):Subscription {
+		return Hub.listen(core, Hub.HERO_HURT, handler);
+	}
+
+	/**
 	 * A player of the dungeon writes in the chat, the local one included.
 	 * @since 1.9
 	 */

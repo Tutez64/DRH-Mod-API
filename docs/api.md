@@ -64,6 +64,7 @@ Order: `init`, `onTablesLoaded`, `ready`, then everything else. A hero and a mon
 | `onFloorExit(handler:Floor->Void)` | [`Subscription`](#subscription) | 1.0 | A dungeon floor ends. |
 | `onHeroSpawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero, local or of another player, is on a dungeon floor and ready. Always after its floor's `onFloorEnter`. |
 | `onHeroDespawned(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.0 | A hero leaves the floor. It still reads in the handlers, empty after them. |
+| `onHeroHurt(handler:Hero->Void)` | [`Subscription`](#subscription) | 1.9 | The hit points of a hero on the floor changed, down or up. At 0, it is down. The server's correction just after `onHeroSpawned` is not told: see [`Hero.hp`](#hero). |
 | `onChat(handler:ChatMessage->Void)` | [`Subscription`](#subscription) | 1.9 | A player of the dungeon writes in the chat, the local one included. |
 | `onDungeonEnd(handler:Dungeon->Void)` | [`Subscription`](#subscription) | 1.9 | The results of the dungeon are in, [`Dungeon.won`](#dungeon) with them: once for a dungeon, before its end screen shows. Not for one the player leaves before, which only ends in town. |
 | `onMonsterSpawned(handler:Monster->Void)` | [`Subscription`](#subscription) | 1.5 | An enemy of the heroes, as [`Floor.monsters`](#floor) lists them, is ready on the floor. Always after its floor's `onFloorEnter`. |
@@ -209,7 +210,7 @@ A hero on a dungeon floor. Fields read the live hero and go empty after the `onH
 | `level` | `UInt` | 1.0 |  |
 | `ascension` | `UInt` | 1.4 | How many times the hero ascended: the number in its star. 0 for a hero that never did. |
 | `x`, `y` | `Float` | 1.1 | World position; 0 once gone. |
-| `hp`, `maxHp`, `mana`, `maxMana` | `UInt` | 1.8 | Hit points and mana left, and the most the hero can have now, its buffs counted. `hp` is 0 while the hero is down. |
+| `hp`, `maxHp`, `mana`, `maxMana` | `UInt` | 1.8 | Hit points and mana left, and the most the hero can have now, its buffs counted. `hp` is 0 while the hero is down. At `onHeroSpawned`, `hp` and `mana` may be wrong, even 0 or above the most, when the hero joins a floor under way: the server corrects them in the next instant. Read them when you draw them. |
 | `weapons` | [`Array<Weapon>`](#weapon) | 1.0 | Equipped weapons by slot, empty slots left out. A copy. |
 
 ### Player
